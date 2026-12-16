@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomme Store</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --panel:#ffffff; --ink:#1d1d1f; --sub:#6e6e73;
+    --line:#d2d2d7; --blue:#0071e3; --blue-d:#0077ed; --radius:18px; --err:#b3261e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased; line-height:1.47;
+  }
+
+  /* top nav */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    height:48px; display:flex; align-items:center; gap:28px; padding:0 22px;
+    background:rgba(22,22,23,.78); backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px); color:#f5f5f7; font-size:13px;
+  }
+  .nav .logo{display:flex; align-items:center; gap:7px; font-weight:600; font-size:15px}
+  .nav .logo svg{width:17px; height:20px; fill:#f5f5f7}
+  .nav .cats{display:flex; gap:22px; flex:1; overflow-x:auto}
+  .nav .cats button{
+    background:none; border:0; color:#d8d8dc; font:inherit; cursor:pointer; padding:4px 2px; white-space:nowrap;
+  }
+  .nav .cats button:hover{color:#fff}
+  .nav .cats button.active{color:#fff}
+
+  /* hero */
+  .hero{text-align:center; padding:54px 22px 30px}
+  .hero h1{font-size:40px; font-weight:600; margin:0 0 8px; letter-spacing:-.02em}
+  .hero p{font-size:19px; color:var(--sub); margin:0}
+
+  .shell{max-width:1060px; margin:0 auto; padding:0 22px 40px}
+
+  .filterbar{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:22px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+  }
+  .filterbar .lbl{font-size:14px; color:var(--sub); font-weight:500}
+  .filterbar input{
+    flex:1; min-width:220px; font:inherit; font-size:15px;
+    padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:#fbfbfd;
+  }
+  .filterbar input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+  .filterbar button{
+    font:inherit; font-size:15px; font-weight:500; padding:10px 22px;
+    background:var(--blue); color:#fff; border:0; border-radius:12px; cursor:pointer;
+  }
+  .filterbar button:hover{background:var(--blue-d)}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px}
+  .card{
+    background:var(--panel); border-radius:var(--radius); padding:22px 20px 20px; text-align:center;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 12px 34px rgba(0,0,0,.08)}
+  .thumb{
+    height:150px; border-radius:14px; margin-bottom:16px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg,#fbfbfd,#e9e9ee);
+  }
+  .thumb svg{width:84px; height:84px}
+  .card .cat{font-size:11px; color:var(--sub); font-weight:600; text-transform:uppercase; letter-spacing:.5px}
+  .card h3{font-size:17px; margin:5px 0 4px; font-weight:600; word-break:break-word}
+  .card .price{font-size:14px; color:var(--sub); margin-bottom:14px}
+  .card .buy{
+    font-size:14px; font-weight:500; background:var(--blue); color:#fff;
+    border:0; border-radius:980px; padding:7px 18px; cursor:pointer;
+  }
+  .card .buy:hover{background:var(--blue-d)}
+
+  .empty{background:var(--panel); border:1px dashed var(--line); border-radius:var(--radius);
+    padding:48px; text-align:center; color:var(--sub); font-size:15px}
+
+  .error500{
+    background:#fff; border:1px solid var(--line); border-top:4px solid var(--err);
+    border-radius:var(--radius); padding:40px; text-align:center;
+  }
+  .error500 .code{font-size:48px; font-weight:700; color:var(--err); margin:0}
+  .error500 h2{margin:6px 0 10px; font-size:20px}
+  .error500 p{color:var(--sub); margin:0; font-size:14px}
+
+  .loading{text-align:center; padding:60px; color:var(--sub)}
+  footer{text-align:center; color:var(--sub); font-size:12px; padding:20px; border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="logo">
+    <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 7c.3-2 1.9-3.6 3.9-3.9.2 2-1.6 4-3.9 3.9zM17 15.5c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9s-2.1-.9-3.4-.9c-1.8 0-3.4 1-4.3 2.6-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.3 2.7 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6.6-.9.9-1.4 1.3-2.4-3.4-1.3-2.4-5.2-2.4-5.3z"/></svg>
+    Pomme
+  </span>
+  <div class="cats" id="cats"></div>
+</nav>
+
+<div class="hero">
+  <h1>The latest. Loved by everyone.</h1>
+  <p>Shop the newest Pomme products and accessories.</p>
+</div>
+
+<div class="shell">
+  <div class="filterbar">
+    <span class="lbl">Category</span>
+    <input id="catInput" type="text" value="Laptops" autocomplete="off" spellcheck="false" placeholder="Filter by category…">
+    <button id="go">Filter</button>
+  </div>
+  <div id="results"><div class="loading">Loading products…</div></div>
+</div>
+
+<footer>© Pomme Store</footer>
+
+<script>
+const CDN = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/";
+let db = null;
+const CATEGORIES = ["Laptops","Tablets","Phones","Watches","Audio","Accessories"];
+
+const ICONS = {
+  Laptops:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><rect x="12" y="14" width="40" height="26" rx="2"/><path d="M6 46h52l-4 4H10z"/></svg>',
+  Tablets:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><rect x="18" y="8" width="28" height="48" rx="3"/></svg>',
+  Phones:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><rect x="22" y="8" width="20" height="48" rx="4"/></svg>',
+  Watches:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><rect x="22" y="20" width="20" height="24" rx="5"/><path d="M26 20l2-8h8l2 8M26 44l2 8h8l2-8"/></svg>',
+  Audio:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><path d="M16 36v-4a16 16 0 0132 0v4"/><rect x="12" y="34" width="8" height="16" rx="3"/><rect x="44" y="34" width="8" height="16" rx="3"/></svg>',
+  Accessories:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="6"/></svg>',
+  _default:'<svg viewBox="0 0 64 64" fill="none" stroke="#86868b" stroke-width="2.4"><path d="M16 32l10 10 22-22"/></svg>'
+};
+
+async function loadScript(src){
+  return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+}
+
+async function init(){
+  await loadScript(CDN+"sql-wasm.js");
+  const SQL = await initSqlJs({ locateFile: f => CDN+f });
+  db = new SQL.Database();
+  db.run(`
+    CREATE TABLE products (id INTEGER, name TEXT, category TEXT, price REAL, released INTEGER);
+    INSERT INTO products VALUES
+      (1,'Pomme Book Air','Laptops',1099.00,1),
+      (2,'Pomme Book Pro','Laptops',1999.00,1),
+      (3,'Pomme Book Mini','Laptops',799.00,0),
+      (4,'Slate 11','Tablets',599.00,1),
+      (5,'Slate Pro','Tablets',899.00,1),
+      (6,'Phone 16','Phones',899.00,1),
+      (7,'Phone 16 Pro','Phones',1199.00,1),
+      (8,'Phone SE','Phones',449.00,0),
+      (9,'Chrono Watch','Watches',429.00,1),
+      (10,'Chrono Ultra','Watches',799.00,1),
+      (11,'Pods Pro','Audio',249.00,1),
+      (12,'Pods Max','Audio',549.00,1),
+      (13,'MagCharger','Accessories',39.00,1),
+      (14,'USB-C Cable','Accessories',19.00,1);
+
+    CREATE TABLE users (id INTEGER, username TEXT, password TEXT);
+    INSERT INTO users VALUES
+      (1,'administrator','s3cr3t_p0mme'),
+      (2,'wiener','peter'),
+      (3,'carlos','montoya');
+  `);
+  buildCats();
+  runFilter(document.getElementById("catInput").value);
+}
+
+function buildCats(){
+  const wrap = document.getElementById("cats");
+  CATEGORIES.forEach(c=>{
+    const b=document.createElement("button");
+    b.textContent=c;
+    b.onclick=()=>{document.getElementById("catInput").value=c; runFilter(c);};
+    wrap.appendChild(b);
+  });
+}
+
+// vulnerable: input concatenated straight into the SQL string
+function buildQuery(category){
+  return "SELECT id, name, price FROM products WHERE category = '" + category + "' AND released = 1";
+}
+
+// numeric columns reject non-numeric strings -> 500, like a real DB
+function assertNumeric(v){
+  if(v===null || v===undefined) return;
+  if(typeof v === "number") return;
+  if(Number.isNaN(Number(v))) throw new Error("datatype mismatch");
+}
+
+function runFilter(category){
+  highlightCat(category);
+  const out = document.getElementById("results");
+  if(!db) return;
+
+  let res;
+  try{
+    res = db.exec(buildQuery(category));
+    if(res.length){
+      for(const row of res[0].values){ assertNumeric(row[0]); assertNumeric(row[2]); }
+    }
+  }catch(e){
+    out.innerHTML = `<div class="error500"><p class="code">500</p>
+      <h2>Internal Server Error</h2><p>${escapeHtml(e.message)}</p></div>`;
+    return;
+  }
+
+  const rows = res.length ? res[0].values : [];
+  if(!rows.length){
+    out.innerHTML = `<div class="empty">No products found in “${escapeHtml(category)}”.</div>`;
+    return;
+  }
+
+  out.innerHTML = `<div class="grid">` + rows.map(r=>{
+    const [id,name,price] = r;
+    const icon = ICONS[category] || ICONS._default;
+    const priceTxt = (price===null||price===undefined) ? "—" : "$"+Number(price).toFixed(2);
+    return `<div class="card">
+        <div class="thumb">${icon}</div>
+        <div class="cat">${escapeHtml(category)}</div>
+        <h3>${name===null?"<i style='color:#aaa'>null</i>":escapeHtml(String(name))}</h3>
+        <div class="price">${priceTxt}</div>
+        <button class="buy">Buy</button>
+      </div>`;
+  }).join("") + `</div>`;
+}
+
+function highlightCat(category){
+  document.querySelectorAll("#cats button").forEach(b=>{
+    b.classList.toggle("active", b.textContent===category);
+  });
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+document.getElementById("go").onclick=()=>runFilter(document.getElementById("catInput").value);
+document.getElementById("catInput").addEventListener("keydown",e=>{if(e.key==="Enter")runFilter(e.target.value);});
+
+init().catch(err=>{
+  document.getElementById("results").innerHTML =
+    `<div class="error500"><p class="code">!</p><h2>Could not load products</h2>
+     <p>Check your internet connection and reload.</p></div>`;
+});
+</script>
+</body>
+</html>
